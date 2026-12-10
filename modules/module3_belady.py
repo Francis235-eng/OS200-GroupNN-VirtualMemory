@@ -9,6 +9,9 @@ def analyze_faults_vs_frames(
     Evaluates FIFO, LRU, Optimal, and Clock across a range of frame counts
     and detects whether Belady's Anomaly occurs under FIFO.
     """
+    if min_frames < 1 or max_frames < min_frames:
+        raise ValueError("Invalid frame range specified.")
+    
     curve_data = []
     anomalies = []
     prev_fifo_faults = None
