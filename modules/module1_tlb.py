@@ -1,3 +1,9 @@
+
+
+# Author: Elisha Sedudzi Norvor | Index: 225CS0200017 | Module 1: Paging Address Translation with TLB
+
+from collections import OrderedDict
+
 def simulate_tlb_translation(
     logical_addresses: list[int],
     page_size: int,
