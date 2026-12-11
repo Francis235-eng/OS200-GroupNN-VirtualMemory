@@ -12,6 +12,9 @@ def simulate_tlb_translation(
     tlb_access_ns: float = 10.0,
     memory_access_ns: float = 100.0,
 ) -> dict:
+    if page_size <= 0:
+        raise ValueError("Page size must be greater than 0.")
+    
     tlb: OrderedDict[int, int] = OrderedDict()
     steps = []
     tlb_hits = 0
