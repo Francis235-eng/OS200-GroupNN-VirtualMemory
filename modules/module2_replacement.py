@@ -47,3 +47,37 @@ def simulate_fifo(reference_string: list[int], num_frames: int) -> dict:
         )
 
     return _format_result("FIFO", steps, faults, hits)
+
+
+def simulate_lru(reference_string: list[int], num_frames: int) -> dict:
+    frames: list[int] = []
+    last_used: dict[int, int] = {}
+    steps = []
+    faults = 0
+    hits = 0
+
+    for step_idx, page in enumerate(reference_string, start=1):
+        if page in frames:
+            hits += 1
+            status = "Hit"
+        else:
+            faults += 1
+            status = "Fault"
+            if len(frames) < num_frames:
+                frames.append(page)
+            else:
+                lru_page = min(frames, key=lambda p: last_used[p])
+                replace_idx = frames.index(lru_page)
+                frames[replace_idx] = page
+
+        last_used[page] = step_idx
+        steps.append(
+            {
+                "step": step_idx,
+                "page": page,
+                "frames": _pad_frames(frames.copy(), num_frames),
+                "status": status,
+            }
+        )
+
+    return _format_result("LRU", steps, faults, hits)
