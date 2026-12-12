@@ -127,3 +127,47 @@ def simulate_optimal(reference_string: list[int], num_frames: int) -> dict:
 
     return _format_result("Optimal", steps, faults, hits)
 
+def simulate_clock(reference_string: list[int], num_frames: int) -> dict:
+    if num_frames <= 0:
+        raise ValueError("Number of frames must be at least 1.")
+
+    frames: list[int] = []
+    ref_bits: list[int] = []
+    hand = 0
+    steps = []
+    faults = 0
+    hits = 0
+
+    for step_idx, page in enumerate(reference_string, start=1):
+        if page in frames:
+            hits += 1
+            status = "Hit"
+            idx = frames.index(page)
+            ref_bits[idx] = 1
+        else:
+            faults += 1
+            status = "Fault"
+            if len(frames) < num_frames:
+                frames.append(page)
+                ref_bits.append(1)
+            else:
+                while True:
+                    if ref_bits[hand] == 0:
+                        frames[hand] = page
+                        ref_bits[hand] = 1
+                        hand = (hand + 1) % num_frames
+                        break
+                    else:
+                        ref_bits[hand] = 0
+                        hand = (hand + 1) % num_frames
+
+        steps.append(
+            {
+                "step": step_idx,
+                "page": page,
+                "frames": _pad_frames(frames.copy(), num_frames),
+                "status": status,
+            }
+        )
+
+    return _format_result("Clock", steps, faults, hits)
