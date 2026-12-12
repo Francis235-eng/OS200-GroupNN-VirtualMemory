@@ -81,3 +81,49 @@ def simulate_lru(reference_string: list[int], num_frames: int) -> dict:
         )
 
     return _format_result("LRU", steps, faults, hits)
+
+def simulate_optimal(reference_string: list[int], num_frames: int) -> dict:
+    if num_frames <= 0:
+        raise ValueError("Number of frames must be at least 1.")
+
+    frames: list[int] = []
+    steps = []
+    faults = 0
+    hits = 0
+
+    for i, page in enumerate(reference_string):
+        if page in frames:
+            hits += 1
+            status = "Hit"
+        else:
+            faults += 1
+            status = "Fault"
+            if len(frames) < num_frames:
+                frames.append(page)
+            else:
+                future = reference_string[i + 1 :]
+                farthest_idx = -1
+                victim_frame_idx = 0
+
+                for f_idx, loaded_page in enumerate(frames):
+                    if loaded_page not in future:
+                        victim_frame_idx = f_idx
+                        break
+                    next_use = future.index(loaded_page)
+                    if next_use > farthest_idx:
+                        farthest_idx = next_use
+                        victim_frame_idx = f_idx
+
+                frames[victim_frame_idx] = page
+
+        steps.append(
+            {
+                "step": i + 1,
+                "page": page,
+                "frames": _pad_frames(frames.copy(), num_frames),
+                "status": status,
+            }
+        )
+
+    return _format_result("Optimal", steps, faults, hits)
+
