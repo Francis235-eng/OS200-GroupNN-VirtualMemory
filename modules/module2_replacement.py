@@ -171,3 +171,12 @@ def simulate_clock(reference_string: list[int], num_frames: int) -> dict:
         )
 
     return _format_result("Clock", steps, faults, hits)
+
+def run_all_algorithms(reference_string: list[int], num_frames: int) -> dict[str, dict]:
+    """Runs all 4 page replacement algorithms on the same input."""
+    return {
+        "FIFO": simulate_fifo(reference_string, num_frames),
+        "LRU": simulate_lru(reference_string, num_frames),
+        "Optimal": simulate_optimal(reference_string, num_frames),
+        "Clock": simulate_clock(reference_string, num_frames),
+    }
